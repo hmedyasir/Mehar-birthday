@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Happy Birthday ❤️</title>
+  <style>
+    :root{
+      --bg1:#c2579b;
+      --bg2:#cf8bd1;
+      --accent:#6a0572;
+      --pill:#f3e8ff;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px 12px;
+      overflow:hidden;
+      text-align:center;
+    }
+
+    .stage{
+      width:100%;
+      max-width:760px;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      z-index:5;
+    }
+
+    h1{
+      color:var(--accent);
+      font-size:clamp(1.6rem,6vw,3rem);
+      text-shadow:2px 2px 10px rgba(0,0,0,0.25);
+      animation:bounce 2s infinite;
+    }
+    @keyframes bounce{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-10px)}
+    }
+
+    .btn {
+      z-index: 50;
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 20px;
+      padding: 12px 22px;
+      border-radius: 28px;
+      border: 0;
+      background: var(--pill);
+      color: var(--accent);
+      font-size: clamp(0.9rem, 3.6vw, 1.1rem);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .btn:active { transform: translateX(-50%) scale(0.97); }
+
+    /* Balloons */
+    .balloon{
+      position:absolute;
+      bottom:-180px;
+      width:clamp(50px, 10vw, 80px);
+      height:clamp(70px, 14vw, 120px);
+      border-radius:50% 50% 48% 48% / 65% 65% 35% 35%;
+      z-index:1;
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,0.25);
+    }
+    .balloon::after{
+      content:'';
+      position:absolute;
+      bottom:-14px;
+      left:50%;
+      width:2px;height:18px;
+      background:rgba(255,255,255,0.6);
+      transform:translateX(-50%);
+      border-radius:1px;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0); opacity:1 }
+      100% { transform: translateY(-120vh) rotate(360deg); opacity:0 }
+    }
+
+    /* Custom prompt */
+    .prompt {
+      position: fixed;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 100;
+    }
+    .prompt.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .prompt-box {
+      background: var(--pill);
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .prompt-box h2 {
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .prompt-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .prompt-buttons button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .prompt-buttons button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <h1>🎉 Happy Birthday, My Love! 🎂</h1>
+  </div>
+
+  <button class="btn" onclick="showPrompt()">Click here lets go to the next page 😋</button>
+
+  <!-- Custom Prompt -->
+  <div class="prompt" id="lovePrompt">
+    <div class="prompt-box">
+      <h2>Do you love me? (ik you dont 🥀 )</h2>
+      <div class="prompt-buttons">
+        <button onclick="goNext()">Yes </button>
+        <button onclick="goNext()">Yep a lottt </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Balloon colors
+    const BALLOON_COLORS = [
+      'linear-gradient(circle at 30% 30%, #f7c6ff, #d6a1ff)',
+      'linear-gradient(circle at 30% 30%, #e9d5ff, #c084fc)',
+      'linear-gradient(circle at 30% 30%, #f5c6e7, #f15bb5)',
+      'linear-gradient(circle at 30% 30%, #f9e6ff, #c76edc)'
+    ];
+
+    function createBalloon() {
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = (Math.random() * 90) + 'vw';
+      b.style.background = BALLOON_COLORS[Math.floor(Math.random()*BALLOON_COLORS.length)];
+      const duration = 8 + Math.random()*6;
+      b.style.animation = `floatUp ${duration}s linear forwards`;
+
+      b.addEventListener('click', () => b.remove());
+      document.body.appendChild(b);
+      b.addEventListener('animationend', () => b.remove());
+    }
+
+    setInterval(createBalloon, 1000);
+    for(let i=0;i<6;i++){ setTimeout(createBalloon, i*400) }
+
+    function showPrompt(){
+      document.getElementById('lovePrompt').classList.add('active');
+    }
+
+    function goNext(){
+      window.location.href = 'memories.html';
+    }
+  </script>
+</body>
+</html>

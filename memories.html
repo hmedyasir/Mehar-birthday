@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Our Memories 💕</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      font-style: italic;
+      color: #fff;
+      padding: 20px 10px 80px;
+      background: linear-gradient(135deg, #d08fd9, #e5b8f4);
+      background-attachment: fixed;
+      background-size: cover;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8em;
+      margin-bottom: 10px;
+    }
+
+    .intro {
+      text-align: center;
+      margin: 0 auto 30px;
+      max-width: 90%;
+    }
+
+    /* Timeline styling same as before */
+    .timeline { position: relative; }
+    .timeline::after {
+      content: ''; position: absolute; width: 3px; background: white; top: 0; bottom: 0; left: 25px;
+    }
+    .container { position: relative; width: 100%; padding-left: 60px; margin-bottom: 30px; opacity: 0; animation: fadeInUp 0.8s ease forwards; }
+    .content { background: rgba(255,255,255,0.15); padding: 15px; border-radius: 15px; text-align: center; }
+    .content img { width: 100%; max-width: 220px; border-radius: 12px; margin-bottom: 10px; }
+
+    @keyframes fadeInUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+    /* Next button */
+    .next-btn {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, #ff4dc4, #8e44ad);
+      color: white; border: none; padding: 14px 24px; border-radius: 30px;
+      font-size: 1em; font-weight: bold; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+
+    /* Prompt */
+    .prompt {
+      position: fixed; top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: 0.3s;
+    }
+    .prompt.active { opacity: 1; visibility: visible; }
+    .prompt-box {
+      background: #fff; color:#333; padding:20px; border-radius:12px;
+      text-align:center; max-width: 300px;
+    }
+    .prompt-box h2 { margin-bottom: 16px; }
+    .prompt-buttons button {
+      margin: 5px; padding: 10px 16px;
+      border: none; border-radius: 8px; cursor: pointer;
+      background: #8e44ad; color:white;
+    }
+
+    /* Hacking screen */
+    #hackScreen {
+      position: fixed; top:0; left:0; right:0; bottom:0;
+      background: black; color: #0f0;
+      font-family: monospace;
+      padding: 20px;
+      display: none;
+      overflow-y: auto;
+      white-space: pre-line;
+    }
+    #hackPrompt { margin-top: 20px; }
+    #hackPrompt button {
+      background: #0f0; color: black; border: none;
+      margin: 5px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>💜 Our Memories Together </h1>
+  <div class="intro">
+    Here are a few of the beautiful memories we’ve made together 🌸 itne cringe emojies hein wese poori jar jaga is dafa mene sab ka record tor dia anyways i look shit in all the poctures and you look so yum fr, come over lets fuck no joke im so down anyways here is smthn, Kher the point is every single secconed i spent w you was amazing even if it was me fingering you, or roaming around random streets, it always feels like better then anything
+  </div>
+
+  <div class="timeline">
+    <div class="container left"><div class="content"><img src="lwk one of the best dates but still pictures are weird.jpg"><p>lwk one of the best dates but still pictures are weird</p></div></div>
+    <div class="container right"><div class="content"><img src="our failed to attempt to take a good outfit picture.jpg"><p>our failed to attempt to take a good outfit picture</p></div></div>
+    <div class="container left"><div class="content"><img src="weird ahh slfie.jpg"><p>That Crazy Selfie 🤳</p></div></div>
+    <div class="container right"><div class="content"><img src="new experience date, video bhi he.jpg"><p>new experience date, video bhi he idek what i wrote here</p></div></div>
+  </div>
+
+  <button class="next-btn" onclick="askLove()">Lets see whats next</button>
+
+  <!-- Prompt -->
+  <div class="prompt" id="lovePrompt">
+    <div class="prompt-box">
+      <h2>Do you love me? 🥹</h2>
+      <div class="prompt-buttons">
+        <button onclick="goNext()">Yes ofc idiot ❤️</button>
+        <button onclick="startHack()">No I don’t 💔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fake hacking screen -->
+  <div id="hackScreen">
+    <div id="hackOutput"></div>
+    <div id="hackPrompt" style="display:none;">
+      <p>You sure you don’t love me? 😏</p>
+      <button onclick="goNext()">Yes 💜</button>
+      <button onclick="exitGame()">No 🚪</button>
+    </div>
+  </div>
+
+  <script>
+    function askLove(){
+      document.getElementById("lovePrompt").classList.add("active");
+    }
+
+    function goNext(){
+      window.location.href = "game.html";
+    }
+
+    function startHack(){
+      document.getElementById("lovePrompt").classList.remove("active");
+      document.getElementById("hackScreen").style.display = "block";
+
+      const output = document.getElementById("hackOutput");
+      const lines = [
+        "Connecting to home wifi...",
+        "Bypassing router firewall...",
+        "Injecting payload...",
+        "Blocking all devices on network...",
+        "Access granted ✅",
+        "Breaking IOS 18",
+        "shutting down your phone now"
+      ];
+      let i=0;
+      const interval = setInterval(()=>{
+        if(i<lines.length){
+          output.innerHTML += lines[i] + "\n";
+          i++;
+        } else {
+          clearInterval(interval);
+          setTimeout(()=>{
+            document.getElementById("hackPrompt").style.display = "block";
+          }, 2000);
+        }
+      },2000);
+    }
+
+    function exitGame(){
+      document.body.innerHTML = "<h1 style='color:white;text-align:center;margin-top:20%'>Connection terminated. ❌</h1>";
+    }
+  </script>
+</body>
+</html>

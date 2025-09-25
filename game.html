@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Balloons & Scratch Card</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg1: #d08fd9;
+      --bg2: #e5b8f4;
+      --accent: #6a1b9a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+
+    html, body { height: 100%; overflow: hidden }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 10;
+      position: relative;
+    }
+
+    .hint-text {
+      font-size: clamp(14px, 3.6vw, 18px);
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+
+    .scratch-card {
+      width: min(85%, 680px);
+      aspect-ratio: 16/9;
+      background: #bbb;
+      border-radius: 14px;
+      position: relative;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+      overflow: hidden;
+      padding: 30px;
+    }
+
+    .hidden-message {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      font-size: clamp(14px, 3.5vw, 18px);
+      line-height: 1.4;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      z-index: 1;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      touch-action: none;
+    }
+
+    .next-btn {
+      margin-top: 8px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      border: 0;
+      font-size: clamp(14px, 3.6vw, 16px);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    .show { opacity: 1 !important; transform: translateY(0) }
+
+    /* balloons */
+    #balloonContainer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -100px;
+      width: 40px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff4d6d, #c1121f);
+      cursor: pointer;
+      z-index: 5;
+      pointer-events: auto;
+    }
+
+.balloon-msg {
+  position: absolute;
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transform: translateX(-50%);
+  max-width: 200px;   /* ✅ limit width */
+  text-align: center; /* ✅ center align text */
+  white-space: normal; /* ✅ allow wrapping */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  z-index: 10;
+}
+
+
+    @keyframes floatUp {
+      from { transform: translateY(0) }
+      to { transform: translateY(-120vh) }
+    }
+  </style>
+</head>
+<body>
+  <!-- balloons -->
+  <div id="balloonContainer"></div>
+
+  <div class="wrap">
+    <div class="hint-text">✨ Try scratching the card ✨</div>
+    <div class="scratch-card">
+      <div class="hidden-message">
+        Hey Baby! 💜 <br>
+        Just wanted to let you know that I love you more than anything. <br>
+        You're the best part of my life, the absolute best and most perfect girl ever. <br>
+        Now try to pop any balloon 🎈, Wait for em, sabr nhi he?
+      </div>
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+    <button id="nextBtn" class="next-btn" onclick="goNext()">Let's move on — shall we? 💜</button>
+  </div>
+
+  <script>
+    // Scratch card
+    const canvas = document.getElementById('scratchCanvas');
+    const ctx = canvas.getContext('2d');
+    let eraserSize, drawing = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = 350;
+      canvas.height = 180;
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#999";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      eraserSize = rect.width < 500 ? 20 : 28;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - r.left, y: clientY - r.top };
+    }
+
+    function pointerDown(e) { drawing = true; drawPoint(e); }
+    function pointerMove(e) { if (!drawing) return; drawPoint(e); checkProgress(); }
+    function pointerUp() { drawing = false; checkProgress(); }
+
+    function drawPoint(e) {
+      const p = getPos(e);
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, eraserSize, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    canvas.addEventListener('pointerdown', pointerDown);
+    canvas.addEventListener('pointermove', pointerMove);
+    canvas.addEventListener('pointerup', pointerUp);
+
+    function checkProgress() {
+      const step = 10, w = canvas.width, h = canvas.height;
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let cleared = 0, total = 0;
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
+          const idx = ((y * w) + x) * 4 + 3;
+          total++;
+          if (data[idx] === 0) cleared++;
+        }
+      }
+      const percent = (cleared / total) * 100;
+      if (percent > 60) {
+        document.getElementById("nextBtn").classList.add("show");
+        canvas.style.pointerEvents = "none";
+      }
+    }
+
+    function goNext() {window.location.href = "note.html";}
+
+    // Balloons
+    const balloonContainer = document.getElementById("balloonContainer");
+
+    function spawnBalloon() {
+      const balloon = document.createElement("div");
+      balloon.className = "balloon";
+      balloon.style.left = Math.random() * 80 + 10 + "vw";
+      balloon.style.background = `hsl(${Math.random() * 360},70%,70%)`;
+      balloonContainer.appendChild(balloon);
+
+      const riseTime = 15000 + Math.random() * 4000;
+      const anim = balloon.animate(
+        [{ transform: "translateY(100vh)" }, { transform: "translateY(-120vh)" }],
+        { duration: riseTime, easing: "linear" }
+      );
+
+      anim.onfinish = () => balloon.remove();
+
+      balloon.addEventListener("click", () => {
+        const rect = balloon.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top;
+        balloon.remove();
+        showMessage(x, y);
+      });
+    }
+
+    // Start balloons immediately and consistently
+    for (let i = 0; i < 5; i++) setTimeout(spawnBalloon, i * 400);
+    setInterval(spawnBalloon, 1000);
+
+    const messages = [
+      "You mean the life to me Alien! 💜",
+      "Come over and sit on top of me fr 😘",
+      "YOU'RE THE BESTEST THING EVER HAPPENED TO ME!!",
+      "I love you soooo much meri jaan 💜",
+      "You my favourite fr",
+      "You're actually the most beautiful woman I've ever met",
+      "You the prettiest one fr",
+      "We lwk forever 💍",
+      "I Love you more than anyyyything",
+      "You my little baby 💜"
+    ];
+
+    function showMessage(x, y) {
+      const msg = document.createElement("div");
+      msg.className = "balloon-msg";
+      msg.textContent = messages[Math.floor(Math.random() * messages.length)];
+      msg.style.left = x + "px";
+      msg.style.top = y + "px";
+      balloonContainer.appendChild(msg);
+
+      msg.animate(
+        [
+          { opacity: 1, transform: "translate(-50%, -10px)" },
+          { opacity: 0, transform: "translate(-50%, -60px)" }
+        ],
+        { duration: 2500, easing: "ease-out" }
+      ).onfinish = () => msg.remove();
+    }
+  </script>
+</body>
+</html>

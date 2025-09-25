@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love Note</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #d08fd9, #e5b8f4);
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+    }
+
+    .note-container {
+      background: #fffdf7;
+  width: 92%;
+      max-width: 600px;
+  padding: 20px 15px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      text-align: left;
+  line-height: 1.6;
+  font-size: clamp(16px, 4vw, 18px);
+      color: #4b2354;
+      position: relative;
+      overflow: hidden;
+      margin: 10px;
+    }
+
+    .note-container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 12px;
+      background: repeating-linear-gradient(
+        to right,
+        #d08fd9,
+        #d08fd9 8px,
+        transparent 8px,
+        transparent 16px
+      );
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+    }
+
+    .note-title {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      text-align: center;
+      color: #7d2c92;
+      font-style: italic;
+    }
+
+    .note-text {
+      white-space: pre-wrap;
+      font-size: 18px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      background: #7d2c92;
+      margin-left: 2px;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Next button (hidden at first) */
+    .next-btn {
+      display: none;
+      margin-top: 20px;
+      padding: 12px 25px;
+      font-size: 18px;
+      background: #7d2c92;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .next-btn:hover {
+      background: #a54eb5;
+      transform: scale(1.05);
+    }
+
+    .btn-container {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="note-container">
+    <div class="note-title">💌 A Little Note For You 💌</div>
+    <div class="note-text" id="note-text"></div><span class="cursor" id="cursor"></span>
+    <div class="btn-container">
+      <button class="next-btn" id="next-btn" onclick="goNext()">You might thing there is more, but no your bf is a huge idiot and he messed it up so no!</button>
+    </div>
+  </div>
+
+  <script>
+    const text = `Hey baby 💜
+
+I just wanted to tell you how much I love you. You mean the world to me — you’re the most precious person in my life, and I could never ever imagine losing you. You’re the only one I want, need, and crave. You are the most beautiful thing that’s ever happened to me.
+
+I’m so proud of you. You work so hard and somehow manage to ace everything. You handle so much at once and still never let anyone down. Even with all that pressure, you somehow look unbelievably gorgeous — I have no idea how you do it. You always understand me and comfort me; you help me through everything without asking for anything in return, loving me unconditionally. I promise to try my best to give you the same love and support.
+
+You’re the most beautiful woman in the world — an angel in human form. You’re my little baby, and you’re pretty like the song “Perfect.”
+
+From some idiot who’s madly in love with you,
+loving you endlessly.
+— YOUR idiot
+`;
+
+    const noteText = document.getElementById("note-text");
+    const cursor = document.getElementById("cursor");
+    const nextBtn = document.getElementById("next-btn");
+
+    let i = 0;
+    function typeWriter() {
+      if (i < text.length) {
+        noteText.innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typeWriter, 60); // typing speed
+      } else {
+        cursor.style.display = "none"; // hide cursor when done
+        nextBtn.style.display = "inline-block"; // show next button
+      }
+    }
+
+
+
+    window.onload = typeWriter;
+  </script>
+</body>
+</html>
